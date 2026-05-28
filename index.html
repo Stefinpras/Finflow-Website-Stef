@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FinFlow — Keuangan Pribadi</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+  <!-- Background blobs -->
+  <div class="bg-scene">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="blob blob-4"></div>
+    <div class="noise"></div>
+  </div>
+
+  <!-- NAV -->
+  <nav class="glass-nav">
+    <div class="nav-brand">
+      <span class="brand-icon"><i class="fa-solid fa-leaf"></i></span>
+      <span class="brand-name">FinFlow</span>
+    </div>
+    <div class="nav-links">
+      <button class="nav-btn active" data-page="dashboard">
+        <i class="fa-solid fa-house"></i>
+        <span>Dashboard</span>
+      </button>
+      <button class="nav-btn" data-page="input">
+        <i class="fa-solid fa-pen-to-square"></i>
+        <span>Input</span>
+      </button>
+      <button class="nav-btn" data-page="history">
+        <i class="fa-solid fa-clock-rotate-left"></i>
+        <span>History</span>
+      </button>
+    </div>
+    <div class="nav-time" id="nav-clock">--:--</div>
+  </nav>
+
+  <!-- ===================== PAGE 1: DASHBOARD ===================== -->
+  <div class="page active" id="page-dashboard">
+    <!-- Welcome Section -->
+    <section class="welcome-section">
+      <div class="welcome-card glass-card">
+        <div class="welcome-top">
+          <div>
+            <p class="welcome-sub" id="greeting-text">Selamat pagi 🌿</p>
+            <h1 class="welcome-title">Hai, <span id="user-name">Stef</span>!</h1>
+            <p class="welcome-date" id="welcome-date">Memuat tanggal...</p>
+          </div>
+          <div class="balance-ring">
+            <div class="ring-inner">
+              <span class="ring-label">Sisa Saldo</span>
+              <span class="ring-value" id="dash-balance">Rp 0</span>
+            </div>
+          </div>
+        </div>
+        <div class="finance-summary">
+          <div class="summary-card income">
+            <i class="fa-solid fa-arrow-trend-up"></i>
+            <div>
+              <span class="s-label">Total Pemasukan</span>
+              <span class="s-val" id="dash-income">Rp 0</span>
+            </div>
+          </div>
+          <div class="summary-card expense">
+            <i class="fa-solid fa-arrow-trend-down"></i>
+            <div>
+              <span class="s-label">Total Pengeluaran</span>
+              <span class="s-val" id="dash-expense">Rp 0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Announcement / Jadwal Terdekat -->
+    <section class="announce-section">
+      <h2 class="section-title"><i class="fa-solid fa-bell"></i> Jadwal Hari Ini</h2>
+      <div class="announce-scroll" id="announce-list">
+        <div class="announce-empty glass-pill">
+          <i class="fa-regular fa-calendar-xmark"></i>
+          <span>Tidak ada jadwal hari ini</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Charts -->
+    <section class="charts-section">
+      <div class="chart-card glass-card">
+        <h3 class="chart-title"><i class="fa-solid fa-chart-line"></i> Grafik Keuangan (7 Hari)</h3>
+        <canvas id="finance-chart" height="200"></canvas>
+      </div>
+      <div class="chart-card glass-card">
+        <h3 class="chart-title"><i class="fa-solid fa-chart-bar"></i> Grafik Kesibukan Mingguan</h3>
+        <canvas id="activity-chart" height="200"></canvas>
+      </div>
+    </section>
+
+    <!-- Recent Finance History -->
+    <section class="recent-section">
+      <h2 class="section-title"><i class="fa-solid fa-receipt"></i> Transaksi Terbaru</h2>
+      <div class="recent-list" id="dash-finance-list">
+        <div class="empty-state glass-pill"><i class="fa-regular fa-folder-open"></i> Belum ada transaksi</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================== PAGE 2: INPUT ===================== -->
+  <div class="page" id="page-input">
+    <div class="input-grid">
+
+      <!-- Keuangan Input -->
+      <div class="input-panel glass-card">
+        <div class="panel-header">
+          <i class="fa-solid fa-wallet"></i>
+          <h2>Catat Keuangan</h2>
+        </div>
+
+        <div class="type-toggle">
+          <button class="toggle-btn active" id="btn-income" onclick="setType('income')">
+            <i class="fa-solid fa-plus"></i> Pemasukan
+          </button>
+          <button class="toggle-btn" id="btn-expense" onclick="setType('expense')">
+            <i class="fa-solid fa-minus"></i> Pengeluaran
+          </button>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-tag"></i> Keterangan</label>
+          <input type="text" id="fin-desc" class="glass-input" placeholder="Contoh: Gaji bulan ini..." />
+        </div>
+        <div class="form-group">
+          <label><i class="fa-solid fa-coins"></i> Jumlah (Rp)</label>
+          <input type="number" id="fin-amount" class="glass-input" placeholder="0" min="0"/>
+        </div>
+        <div class="form-group">
+          <label><i class="fa-regular fa-calendar"></i> Tanggal</label>
+          <input type="date" id="fin-date" class="glass-input"/>
+        </div>
+        <button class="submit-btn" onclick="addFinance()">
+          <i class="fa-solid fa-floppy-disk"></i> Simpan Transaksi
+        </button>
+
+        <!-- Mini history keuangan -->
+        <div class="mini-history">
+          <h4>Transaksi Terbaru</h4>
+          <div id="mini-finance-list">
+            <div class="empty-state glass-pill"><i class="fa-regular fa-folder-open"></i> Kosong</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Jadwal Input -->
+      <div class="input-panel glass-card">
+        <div class="panel-header">
+          <i class="fa-solid fa-calendar-days"></i>
+          <h2>Catat Jadwal</h2>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-clipboard"></i> Nama Kegiatan</label>
+          <input type="text" id="sch-title" class="glass-input" placeholder="Contoh: Meeting Tim..." />
+        </div>
+        <div class="form-group">
+          <label><i class="fa-regular fa-calendar"></i> Tanggal</label>
+          <input type="date" id="sch-date" class="glass-input"/>
+        </div>
+        <div class="form-group">
+          <label><i class="fa-regular fa-clock"></i> Waktu</label>
+          <input type="time" id="sch-time" class="glass-input"/>
+        </div>
+        <div class="form-group">
+          <label><i class="fa-solid fa-align-left"></i> Catatan (opsional)</label>
+          <textarea id="sch-note" class="glass-input" rows="3" placeholder="Tambahkan catatan..."></textarea>
+        </div>
+        <button class="submit-btn" onclick="addSchedule()">
+          <i class="fa-solid fa-floppy-disk"></i> Simpan Jadwal
+        </button>
+
+        <!-- Mini history jadwal -->
+        <div class="mini-history">
+          <h4>Jadwal Terbaru</h4>
+          <div id="mini-schedule-list">
+            <div class="empty-state glass-pill"><i class="fa-regular fa-folder-open"></i> Kosong</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================== PAGE 3: HISTORY ===================== -->
+  <div class="page" id="page-history">
+
+    <!-- Motivasi -->
+    <div class="motivasi-banner glass-card">
+      <div class="moti-icon"><i class="fa-solid fa-seedling"></i></div>
+      <div class="moti-text">
+        <p class="moti-label">Kata-kata hari ini!!!</p>
+        <p class="moti-quote" id="moti-quote">"Setiap rupiah yang kamu kelola adalah langkah menuju kebebasan finansial."</p>
+      </div>
+      <button class="moti-refresh" onclick="refreshMotivasi()"><i class="fa-solid fa-rotate"></i></button>
+    </div>
+
+    <!-- Filter -->
+    <div class="filter-bar glass-pill">
+      <button class="filter-btn active" data-filter="all" onclick="setFilter('all', this)">Semua</button>
+      <button class="filter-btn" data-filter="income" onclick="setFilter('income', this)">Pemasukan</button>
+      <button class="filter-btn" data-filter="expense" onclick="setFilter('expense', this)">Pengeluaran</button>
+      <button class="filter-btn" data-filter="schedule" onclick="setFilter('schedule', this)">Jadwal</button>
+    </div>
+
+    <!-- Charts History -->
+    <div class="charts-section">
+      <div class="chart-card glass-card">
+        <h3 class="chart-title"><i class="fa-solid fa-chart-area"></i> Grafik Keuangan Lengkap</h3>
+        <canvas id="full-finance-chart" height="200"></canvas>
+      </div>
+      <div class="chart-card glass-card">
+        <h3 class="chart-title"><i class="fa-solid fa-chart-pie"></i> Distribusi Kegiatan</h3>
+        <canvas id="full-activity-chart" height="200"></canvas>
+      </div>
+    </div>
+
+    <!-- Full History List -->
+    <section class="full-history">
+      <h2 class="section-title"><i class="fa-solid fa-list-ul"></i> Riwayat Lengkap</h2>
+      <div id="full-history-list">
+        <div class="empty-state glass-pill"><i class="fa-regular fa-folder-open"></i> Belum ada data</div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
